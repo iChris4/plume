@@ -2358,7 +2358,13 @@ namespace plume {
         const RenderFormat dstFormat = interfaceDstTexture->desc.format;
         const bool depthTarget = interfaceDstTexture->desc.flags & RenderTextureFlag::DEPTH_TARGET;
         setSamplePositions(interfaceDstTexture);
-        d3d->ResolveSubresource(interfaceDstTexture->d3d, 0, interfaceSrcTexture->d3d, 0, depthTarget ? toDXGIDepthStencilView(dstFormat) : toDXGI(dstFormat));
+
+        // Every layer both textures have (their first mip level).
+        const uint32_t layerCount = std::min(interfaceSrcTexture->desc.arraySize, interfaceDstTexture->desc.arraySize);
+        for (uint32_t i = 0; i < layerCount; i++) {
+            d3d->ResolveSubresource(interfaceDstTexture->d3d, i * interfaceDstTexture->desc.mipLevels, interfaceSrcTexture->d3d, i * interfaceSrcTexture->desc.mipLevels, depthTarget ? toDXGIDepthStencilView(dstFormat) : toDXGI(dstFormat));
+        }
+
         resetSamplePositions();
     }
 
@@ -2380,7 +2386,13 @@ namespace plume {
         }
 
         setSamplePositions(interfaceDstTexture);
-        d3dV1->ResolveSubresourceRegion(interfaceDstTexture->d3d, 0, dstX, dstY, interfaceSrcTexture->d3d, 0, (srcRect != nullptr) ? &rect : nullptr, depthTarget ? toDXGIDepthStencilView(dstFormat) : toDXGI(dstFormat), toD3D12(resolveMode));
+
+        // Every layer both textures have (their first mip level).
+        const uint32_t layerCount = std::min(interfaceSrcTexture->desc.arraySize, interfaceDstTexture->desc.arraySize);
+        for (uint32_t i = 0; i < layerCount; i++) {
+            d3dV1->ResolveSubresourceRegion(interfaceDstTexture->d3d, i * interfaceDstTexture->desc.mipLevels, dstX, dstY, interfaceSrcTexture->d3d, i * interfaceSrcTexture->desc.mipLevels, (srcRect != nullptr) ? &rect : nullptr, depthTarget ? toDXGIDepthStencilView(dstFormat) : toDXGI(dstFormat), toD3D12(resolveMode));
+        }
+
         resetSamplePositions();
     }
 
