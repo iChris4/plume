@@ -591,6 +591,8 @@ namespace plume {
                 } else {
                     return (sampleCount > 1) ? MTL::TextureType2DMultisample : MTL::TextureType2D;
                 }
+            case RenderTextureViewDimension::TEXTURE_2D_ARRAY:
+                return (sampleCount > 1) ? MTL::TextureType2DMultisampleArray : MTL::TextureType2DArray;
             case RenderTextureViewDimension::TEXTURE_3D:
                 assert(sampleCount <= 1 && "Multisampling not supported for 3D textures");
                 return MTL::TextureType3D;
