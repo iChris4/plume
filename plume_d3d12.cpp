@@ -3773,7 +3773,9 @@ namespace plume {
                 capabilities.dynamicDepthBias = dynamicDepthBiasOption;
                 capabilities.vertexShaderLayerAndViewport = vertexShaderLayerAndViewportOption;
                 capabilities.shadingRateImage = shadingRateImageOption;
-                capabilities.shadingRateImageLayers = shadingRateImageOption;
+                // D3D12 binds a single 2D shading rate image for every layer of the
+                // render target; an array (one layer per target layer) is rejected.
+                capabilities.shadingRateImageLayers = false;
                 capabilities.shadingRateImageTileSize = shadingRateImageTileSizeOption;
                 capabilities.shadingRateImageCoarseRates = shadingRateImageCoarseRatesOption;
                 capabilities.uma = uma;
